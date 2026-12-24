@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ document.title }} | CollabDocs</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: white;
+            padding: 15px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            gap: 12px;
+        }
+
+        header h2 {
+            color: #2563eb;
+            margin: 0;
+        }
+
+        .toolbar {
+            background: white;
+            padding: 12px 4%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .toolbar button, .toolbar select {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .toolbar button:hover {
+            background: #eff6ff;
+        }
+
+        main {
+            width: 92%;
+            max-width: 900px;
+            margin: 25px auto;
+        }
+
+        .document-title {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        #editor {
+            min-height: 500px;
+            padding: 35px;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            line-height: 1.7;
+        }
+
+        #editor:focus {
+            border-color: #2563eb;
+        }
+
+        .save-button {
+            padding: 12px 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .save-status {
+            margin-left: 12px;
+            color: #64748b;
+        }
+
+        .readonly {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 600px) {
+            #editor { padding: 18px; min-height: 400px; }
+            header { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CollabDocs</h2>
+
+    <div>
+        {{ user.name }}
+        &nbsp; | &nbsp;
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        &nbsp; | &nbsp;
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</header>
+
+<main>
+
+    <h2>Document editor</h2>
+
+    <form method="POST"
+          action="{{ url_for('rename_document_route', document_id=document.id) }}">
+
+        <input
+            class="document-title"
+            type="text"
+            name="title"
+            value="{{ document.title }}"
+            maxlength="150"
+            {% if document.access_role != 'owner' %}disabled{% endif %}
+        >
+
+        {% if document.access_role == 'owner' %}
+            <button type="submit">Rename document</button>
+        {% endif %}
+
+    </form>
+
+    <p class="readonly">
+        Access role: <strong>{{ document.access_role|capitalize }}</strong>
+    </p>
+
+
+    {% if document.access_role == 'owner' %}
+    <section style="background:white; padding:20px; margin:20px 0;
+                    border:1px solid #cbd5e1; border-radius:8px;">
+
+        <h3>Share this document</h3>
+
+        <form method="POST"
+              action="{{ url_for('share_document_route',
+                                 document_id=document.id) }}">
+
+            <input type="email"
+                   name="email"
+                   placeholder="Collaborator email"
+                   required>
+
+            <select name="permission">
+                <option value="viewer">Viewer</option>
+                <option value="editor">Editor</option>
+            </select>
+
+            <button type="submit">Share document</button>
+        </form>
+
+        <h4>Collaborators</h4>
+
+        {% for person in collaborators %}
+            <p>
+                {{ person.name }} — {{ person.email }}
+                ({{ person.permission }})
+            </p>
+        {% else %}
+            <p>No collaborators yet.</p>
+        {% endfor %}
+
+    </section>
+    {% endif %}
+
+    <div class="toolbar">
+
+        <button type="button" onclick="formatText('bold')">
+            <b>B</b>
+        </button>
+
+        <button type="button" onclick="formatText('italic')">
+            <i>I</i>
+        </button>
+
+        <button type="button" onclick="formatText('underline')">
+            <u>U</u>
+        </button>
+
+        <select onchange="formatText('formatBlock', this.value)">
+            <option value="">Text style</option>
+            <option value="p">Normal text</option>
+            <option value="h1">Heading 1</option>
+            <option value="h2">Heading 2</option>
+            <option value="h3">Heading 3</option>
+        </select>
+
+        <button type="button"
+                onclick="formatText('insertUnorderedList')">
+            Bullet list
+        </button>
+
+        <button type="button"
+                onclick="formatText('insertOrderedList')">
+            Numbered list
+        </button>
+
+    </div>
+
+    <div
+        id="editor"
+        contenteditable="{{ 'true' if document.access_role in ['owner', 'editor'] else 'false' }}"
+    >{{ safe_content|safe }}</div>
+
+    {% if document.access_role in ['owner', 'editor'] %}
+        <button class="save-button" onclick="saveDocument()">
+            Save document
+        </button>
+        <span class="save-status" id="save-status"></span>
+    {% else %}
+        <p>This document is read-only for you.</p>
+    {% endif %}
+
+</main>
+
+<script>
+    const DOCUMENT_ID = {{ document.id }};
+    const CAN_EDIT = {{ 'true' if document.access_role in ['owner', 'editor'] else 'false' }};
+
+    function formatText(command, value = null) {
+        if (!CAN_EDIT) return;
+
+        document.getElementById("editor").focus();
+        document.execCommand(command, false, value);
+    }
+
+    async function saveDocument() {
+        if (!CAN_EDIT) return;
+
+        const editor = document.getElementById("editor");
+        const status = document.getElementById("save-status");
+
+        status.textContent = "Saving...";
+
+        try {
+            const response = await fetch(
+                `/api/documents/${DOCUMENT_ID}/save`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        content: editor.innerHTML
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Save failed");
+            }
+
+            status.textContent = "Saved successfully.";
+
+        } catch (error) {
+            status.textContent = "Error: " + error.message;
+        }
+    }
+</script>
+
+</body>
+</html>

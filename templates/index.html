@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | CollabDocs</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f8fafc;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        header {
+            background: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        header h2 { margin: 0; color: #2563eb; }
+
+        a { color: #2563eb; text-decoration: none; }
+
+        main {
+            width: 90%;
+            max-width: 950px;
+            margin: 35px auto;
+        }
+
+        .create-box, .document {
+            background: white;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        input {
+            padding: 12px;
+            width: 70%;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 12px 18px;
+            background: #2563eb;
+            color: white;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .document {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .document p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .message { color: #dc2626; }
+
+        @media (max-width: 600px) {
+            .document { align-items: flex-start; flex-direction: column; }
+            input { width: 100%; margin-bottom: 10px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>CollabDocs</h2>
+    <div>
+        Welcome, {{ user.name }}
+        &nbsp; | &nbsp;
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</header>
+
+<main>
+
+    <h1>Your workspace</h1>
+    <p>Create, organize and collaborate on documents.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="create-box">
+        <h3>Create a document</h3>
+
+        <form method="POST" action="{{ url_for('new_document') }}">
+            <input
+                type="text"
+                name="title"
+                placeholder="Enter document title"
+                maxlength="150"
+                required
+            >
+
+            <button type="submit">Create document</button>
+        </form>
+    </section>
+
+
+    <section class="create-box">
+        <h3>Import a document</h3>
+
+        <form method="POST"
+              action="{{ url_for('upload_document') }}"
+              enctype="multipart/form-data">
+
+            <input type="file"
+                   name="file"
+                   accept=".txt,.md"
+                   required>
+
+            <button type="submit">Import file</button>
+        </form>
+
+        <p>Supported formats: TXT and Markdown. Maximum size: 1 MB.</p>
+    </section>
+
+    <h2>Your documents</h2>
+
+    {% if documents %}
+
+        {% for document in documents %}
+
+            <div class="document">
+
+                <div>
+                    <strong>{{ document.title }}</strong>
+
+                    <p>
+                        {{ document.document_type|capitalize }}
+                        document
+                    </p>
+                </div>
+
+                <a href="{{ url_for('edit_document', document_id=document.id) }}">
+                    Open document →
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>You haven't created or received any documents yet.</p>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>
+ 
