@@ -4,11 +4,11 @@
 
 CollabDocs is a lightweight collaborative document editor built with Python, Flask, SQLite, HTML, CSS, and JavaScript.
 
-It supports authenticated document management, rich-text editing, document sharing, role-based permissions, file import, and persistent document storage.
+It supports authenticated document management, rich-text editing, document sharing, role-based permissions, file import, and document storage.
 
 ## 2. Implemented Features
 
-- User login and authentication.
+- User registration, login, and authentication.
 - Document creation and renaming.
 - Rich-text document editing.
 - Document saving and reopening.
@@ -52,9 +52,9 @@ Open:
 
 Command:
 
-    pytest -v
+    python -m pytest -v
 
-Verified tests:
+Verified automated tests:
 
 1. Viewer cannot edit a document.
 2. Unshared user cannot access a document.
@@ -64,8 +64,10 @@ Verified tests:
 6. Owner can share a document.
 7. Viewer cannot share a document.
 8. Malicious HTML is sanitized.
+9. User can register.
+10. Duplicate registration is rejected.
 
-Latest recorded result: 8 passed.
+Latest recorded result: 10 passed.
 
 ## 6. Architecture and AI Disclosure
 
@@ -76,26 +78,45 @@ See:
 
 ## 7. Deployment
 
-Live application URL: PENDING
+Live application URL:
 
-Production database: PENDING
+https://collabdocs-v9md.onrender.com
 
-Deployment status: NOT YET VERIFIED
+GitHub repository:
+
+https://github.com/elit-doings/collabdocs
+
+Deployment status: LIVE — manually verified.
+
+Live checks completed:
+
+- User registration and login.
+- Document creation and editing.
+- Saving and reopening documents.
+- Document sharing.
+- Viewer read-only restriction.
+- TXT file upload.
+
+Database: SQLite.
+
+Hosting note: The current Render deployment uses SQLite on the service filesystem. Render's free service filesystem is ephemeral, so database contents are not guaranteed to survive service restarts or redeployments. A persistent hosted database is a future improvement.
 
 ## 8. Walkthrough Video
 
-Video URL: PENDING
+Video URL: PENDING — to be added after recording.
 
 ## 9. Known Limitations
 
 - Markdown imports are treated as text rather than rendered Markdown.
 - Real-time simultaneous editing is not implemented.
-- CSRF protection still needs implementation.
-- Production database persistence needs configuration.
-- Real-browser testing and hosted deployment remain outstanding.
+- CSRF protection has not yet been implemented.
+- SQLite on the current Render free service does not provide guaranteed durable storage.
+- The application has been manually tested in a browser, but broader browser compatibility testing remains outstanding.
 
 ## 10. Final Notes
 
-The current implementation has passed eight automated tests in the Google Colab development environment.
+The project passed 10 automated tests in the Google Colab development environment.
 
-Deployment, hosted database persistence, and the walkthrough video must be completed and verified before final submission.
+The live Render deployment was also manually tested for registration, login, document creation, saving, reopening, sharing, viewer restrictions, and TXT file upload.
+
+The walkthrough video remains pending.
